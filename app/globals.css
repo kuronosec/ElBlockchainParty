@@ -128,3 +128,7 @@
 html {
   scroll-behavior: smooth;
 }
+
+svg {
+  color: var(--foreground);
+}

@@ -23,9 +23,7 @@ export default function HomePage() {
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center">
-                <Vote className="h-6 w-6 text-white" />
-              </div>
+{/* No logo for now */}
               <span className="font-bold text-xl">El Blockchain Party</span>
             </div>
             <LanguageToggle currentLang={lang} onLanguageChange={setLang} />
@@ -78,7 +76,7 @@ export default function HomePage() {
       </section>
 
       {/* Governance Toolset */}
-      <section className="border-y border-border bg-muted/30">
+      <section className="border-y border-border bg-background">
         <div className="container mx-auto px-6 py-20">
           <div className="max-w-5xl mx-auto space-y-12">
             <div className="text-center space-y-4">
@@ -87,53 +85,57 @@ export default function HomePage() {
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <Card className="border-blue-200 dark:border-blue-900">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-blue-100 dark:bg-blue-950 flex items-center justify-center mb-4">
-                    <Search className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <CardTitle className="text-blue-600 dark:text-blue-400">{t.toolsetTransparency}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{t.toolsetTransparencyDesc}</p>
-                </CardContent>
-              </Card>
+<Card className="border border-border shadow-sm">
+  <CardHeader>
+    <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center mb-4">
+      <Search className="h-6 w-6 text-foreground" />
+    </div>
+    <CardTitle className="text-foreground">{t.toolsetTransparency}</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <p className="text-muted-foreground">{t.toolsetTransparencyDesc}</p>
+  </CardContent>
+</Card>
 
-              <Card className="border-green-200 dark:border-green-900">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-green-100 dark:bg-green-950 flex items-center justify-center mb-4">
-                    <Users className="h-6 w-6 text-green-600 dark:text-green-400" />
-                  </div>
-                  <CardTitle className="text-green-600 dark:text-green-400">{t.toolsetParticipation}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{t.toolsetParticipationDesc}</p>
-                </CardContent>
-              </Card>
+<Card className="border border-border shadow-sm">
+  <CardHeader>
+    <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center mb-4">
+      <Search className="h-6 w-6 text-foreground" />
+    </div>
+    <CardTitle className="text-foreground">{t.toolsetParticipation}</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <p className="text-muted-foreground">{t.toolsetParticipationDesc}</p>
+  </CardContent>
+</Card>
 
-              <Card className="border-orange-200 dark:border-orange-900">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-orange-100 dark:bg-orange-950 flex items-center justify-center mb-4">
-                    <Zap className="h-6 w-6 text-orange-600 dark:text-orange-400" />
-                  </div>
-                  <CardTitle className="text-orange-600 dark:text-orange-400">{t.toolsetAutomation}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{t.toolsetAutomationDesc}</p>
-                </CardContent>
-              </Card>
 
-              <Card className="border-purple-200 dark:border-purple-900">
-                <CardHeader>
-                  <div className="h-12 w-12 rounded-lg bg-purple-100 dark:bg-purple-950 flex items-center justify-center mb-4">
-                    <Vote className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <CardTitle className="text-purple-600 dark:text-purple-400">{t.toolsetElections}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">{t.toolsetElectionsDesc}</p>
-                </CardContent>
-              </Card>
+<Card className="border border-border shadow-sm">
+  <CardHeader>
+    <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center mb-4">
+      <Search className="h-6 w-6 text-foreground" />
+    </div>
+    <CardTitle className="text-foreground">{t.toolsetAutomation}</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <p className="text-muted-foreground">{t.toolsetAutomationDesc}</p>
+  </CardContent>
+</Card>
+
+
+<Card className="border border-border shadow-sm">
+  <CardHeader>
+    <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center mb-4">
+      <Search className="h-6 w-6 text-foreground" />
+    </div>
+    <CardTitle className="text-foreground">{t.toolsetElections}</CardTitle>
+  </CardHeader>
+  <CardContent>
+    <p className="text-muted-foreground">{t.toolsetElectionsDesc}</p>
+  </CardContent>
+</Card>
+
+
             </div>
           </div>
         </div>
@@ -150,14 +152,16 @@ export default function HomePage() {
 
             <div className="space-y-8">
               {[
-                { year: "2024–2025", text: t.road2024 },
-                { year: "2026–2027", text: t.road2026 },
-                { year: "2028–2029", text: t.road2028 },
-                { year: "2030", text: t.road2030 },
-              ].map((item, i) => (
+  { year: "2026", text: t.road2026 },
+  { year: "2027", text: t.road2027 },
+  { year: "2028", text: t.road2028 },
+  { year: "2029", text: t.road2029 },
+  { year: "2030", text: t.road2030 },
+]
+.map((item, i) => (
                 <div key={i} className="flex gap-6 items-start">
                   <div className="h-16 w-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    {item.year.split("–")[0]}
+                    {item.year}
                   </div>
                   <div className="flex-1 pt-4">
                     <p className="text-lg font-medium">{item.text}</p>

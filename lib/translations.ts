@@ -45,10 +45,13 @@ export const translations = {
 
     // Road to 2030
     roadTitle: "Camino a 2030",
-    road2024: "Construir las primeras Herramientas de Gobernanza",
-    road2026: "Hacer crecer el movimiento y reclutar candidatos",
-    road2028: "Pilotar herramientas de gobernanza digital",
-    road2030: "Elecciones Generales",
+  
+    road2026: "Construir el primer Governance Toolset",
+    road2027: "Hacer crecer el movimiento y reclutar candidatos",
+    road2028: "Participar estratégicamente en las elecciones municipales",
+    road2029: "Preparar la campaña nacional, pilotear el Toolset y publicar propuestas",
+
+    road2030: "Elecciones Generales de Costa Rica",
 
     // Form
     formTitle: "Únete al Movimiento",
@@ -119,9 +122,10 @@ export const translations = {
 
     // Road to 2030
     roadTitle: "Road to 2030",
-    road2024: "Build first Governance Tools",
-    road2026: "Grow the movement and recruit candidates",
-    road2028: "Pilot digital governance tools",
+    road2026: "Build the first Governance Toolset",
+    road2027: "Grow the movement and recruit candidates",
+    road2028: "Participate strategically in municipal elections",
+    road2029: "Prepare for national elections, pilot the Toolset, publish proposals",
     road2030: "General Elections",
 
     // Form
