@@ -1,4 +1,5 @@
 - .env
+- .gitignore
 - app
   - globals.css
   - layout.tsx
@@ -82,6 +83,7 @@
 - package.json
 - pnpm-lock.yaml
 - postcss.config.mjs
+- project_structure.text
 - public
   - apple-icon.png
   - icon-dark-32x32.png
