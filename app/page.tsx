@@ -7,6 +7,7 @@ import { type Language, getTranslations } from "@/lib/translations"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Search, Users, Zap, Vote, Heart } from "lucide-react"
+import LoginButton from "@/components/login-button"
 
 export default function HomePage() {
   const [lang, setLang] = useState<Language>("es")
@@ -26,8 +27,10 @@ export default function HomePage() {
 {/* No logo for now */}
               <span className="font-bold text-xl">El Blockchain Party</span>
             </div>
-            <LanguageToggle currentLang={lang} onLanguageChange={setLang} />
-          </div>
+<div className="flex items-center gap-4">
+  <LanguageToggle currentLang={lang} onLanguageChange={setLang} />
+  <LoginButton />
+</div>          </div>
         </div>
       </nav>
 

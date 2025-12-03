@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { createClient as createBrowserClient } from "@/lib/supabase/client"
+import { useUser } from "@/hooks/use-user"
 
 interface CommentFormProps {
   threadId: string
@@ -15,6 +16,7 @@ export function CommentForm({ threadId }: CommentFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
+  const user = useUser()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -33,7 +35,7 @@ export function CommentForm({ threadId }: CommentFormProps) {
         thread_id: threadId,
         body: body.trim(),
         parent_comment_id: null,
-        author_id: null,
+        author_id: user!.id,
       })
 
       if (error) {

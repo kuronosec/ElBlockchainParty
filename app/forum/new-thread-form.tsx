@@ -6,13 +6,29 @@ import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { createClient as createBrowserClient } from "@/lib/supabase/client"
+import { useUser } from "@/hooks/use-user"
+import Link from "next/link"
+
 
 export default function NewThreadForm() {
+    const user = useUser()            // ← ADD THIS
   const [title, setTitle] = useState("")
   const [body, setBody] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
+
+    if (!user) {
+    return (
+      <div className="border border-border p-4 rounded-lg text-center text-sm">
+        Debes iniciar sesión para crear un tema.  
+        <Link href="/login" className="underline ml-1">
+          Iniciar sesión
+        </Link>
+      </div>
+    )
+  }
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -32,7 +48,7 @@ export default function NewThreadForm() {
         .insert({
           title: title.trim(),
           body: body.trim() || null,
-          author_id: null, // to be replaced once auth is live
+  author_id: user.id,
         })
         .select("id")
         .single()
@@ -50,6 +66,7 @@ export default function NewThreadForm() {
   }
 
   return (
+    
     <form
       onSubmit={handleSubmit}
       className="space-y-3 border border-border rounded-lg p-4"

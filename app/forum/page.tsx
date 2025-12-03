@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import NewThreadForm from "./new-thread-form"
+import { VoteButtons } from "@/components/forum/vote-buttons"
 
 export default async function ForumPage() {
   const supabase = await createClient()
@@ -41,6 +42,12 @@ export default async function ForumPage() {
               <Link key={thread.id} href={`/forum/${thread.id}`}>
                 <Card className="border border-border p-4 hover:bg-muted/50 transition">
                   <div className="flex items-start justify-between gap-4">
+                    <VoteButtons
+  type="thread"
+  id={thread.id}
+  score={thread.score}
+/>
+
                     <div>
                       <h2 className="text-lg font-semibold mb-1 line-clamp-2">
                         {thread.title}
