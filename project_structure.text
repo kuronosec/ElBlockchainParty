@@ -1,12 +1,26 @@
 - .env
 - .gitignore
 - app
+  - auth
+    - callback
+      - route.ts
+  - forum
+    - [id]
+      - comment-form.tsx
+      - page.tsx
+    - new-thread-form.tsx
+    - page.tsx
   - globals.css
   - layout.tsx
   - loading.tsx
+  - login
+    - page.tsx
   - page.tsx
 - components
+  - forum
+    - vote-buttons.tsx
   - language-toggle.tsx
+  - login-button.tsx
   - signup-form.tsx
   - theme-provider.tsx
   - ui
@@ -71,6 +85,7 @@
 - hooks
   - use-mobile.ts
   - use-toast.ts
+  - use-user.ts
 - lib
   - supabase
     - client.ts

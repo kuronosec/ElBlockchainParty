@@ -8,9 +8,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Search, Users, Zap, Vote, Heart } from "lucide-react"
 import LoginButton from "@/components/login-button"
+import Navbar from "@/components/navbar"
+import { useLanguage } from "@/lib/language-context"
+
 
 export default function HomePage() {
-  const [lang, setLang] = useState<Language>("es")
+const { lang, setLang } = useLanguage()
   const t = getTranslations(lang)
 
   const scrollToForm = () => {
@@ -19,20 +22,8 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-{/* No logo for now */}
-              <span className="font-bold text-xl">El Blockchain Party</span>
-            </div>
-<div className="flex items-center gap-4">
-  <LanguageToggle currentLang={lang} onLanguageChange={setLang} />
-  <LoginButton />
-</div>          </div>
-        </div>
-      </nav>
+          <Navbar showLanguageToggle={true} />
+
 
       {/* Hero Section */}
       <section className="container mx-auto px-6 py-20 md:py-32">

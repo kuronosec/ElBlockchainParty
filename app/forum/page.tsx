@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
-import { Card } from "@/components/ui/card"
+import { VoteButtons } from "@/components/forum/vote-buttons"
 import { Button } from "@/components/ui/button"
 import NewThreadForm from "./new-thread-form"
-import { VoteButtons } from "@/components/forum/vote-buttons"
+import Navbar from "@/components/navbar"
 
 export default async function ForumPage() {
   const supabase = await createClient()
@@ -11,9 +11,7 @@ export default async function ForumPage() {
   const { data: threads, error } = await supabase
     .from("forum_threads_with_score")
     .select("*")
-    .order("score", { ascending: false })
     .order("created_at", { ascending: false })
-    .limit(50)
 
   if (error) {
     console.error("[forum] Error loading threads:", error)
@@ -21,58 +19,58 @@ export default async function ForumPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <section className="container mx-auto px-6 py-12 space-y-8">
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Foro</h1>
-            <p className="text-muted-foreground mt-1">
-              Espacio para ideas, propuestas y debate sobre el futuro de Costa Rica.
-            </p>
+        <Navbar />
+
+
+      <section className="flex justify-center">
+        <aside className="hidden md:block w-56" />
+
+        <div className="flex-1 max-w-5xl px-4 py-10 space-y-8">
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-semibold">Foro ciudadano</h1>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/#signup-form">Unirme al movimiento</Link>
-          </Button>
-        </header>
 
-        <NewThreadForm />
+          <NewThreadForm />
 
-        <div className="space-y-4 mt-6">
-          {threads && threads.length > 0 ? (
-            threads.map((thread) => (
-              <Link key={thread.id} href={`/forum/${thread.id}`}>
-                <Card className="border border-border p-4 hover:bg-muted/50 transition">
-                  <div className="flex items-start justify-between gap-4">
+          <section className="space-y-4">
+            {threads && threads.length > 0 ? (
+              threads.map((t) => (
+                <div
+                  key={t.id}
+                  className="flex gap-3 items-start py-3 border-b border-border/40"
+                >
+                  <div className="pt-1">
                     <VoteButtons
-  type="thread"
-  id={thread.id}
-  score={thread.score}
-/>
-
-                    <div>
-                      <h2 className="text-lg font-semibold mb-1 line-clamp-2">
-                        {thread.title}
-                      </h2>
-                      {thread.body && (
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {thread.body}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-center justify-center text-xs text-muted-foreground">
-                      <span className="text-base font-semibold">
-                        {(thread as any).score ?? 0}
-                      </span>
-                      <span>votos</span>
-                    </div>
+                      type="thread"
+                      id={t.id}
+                      score={(t as any).score ?? 0}
+                    />
                   </div>
-                </Card>
-              </Link>
-            ))
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              Aún no hay temas. Sé la primera persona en crear uno.
-            </p>
-          )}
+                  <div className="flex-1 space-y-1">
+                    <Link
+                      href={`/forum/${t.id}`}
+                      className="text-s font-medium hover:underline"
+                    >
+                      {t.title}
+                    </Link>
+                    {t.body && (
+                      <p className="text-s text-muted-foreground line-clamp-2">
+                        {t.body}
+                      </p>
+                    )}
+                    <p className="text-[11px] text-muted-foreground">
+                      {(t as any).score ?? 0} voto
+                      {((t as any).score ?? 0) === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Todavía no hay temas. Crea el primero.
+              </p>
+            )}
+          </section>
         </div>
       </section>
     </main>

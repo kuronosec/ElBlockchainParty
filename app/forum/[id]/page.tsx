@@ -1,19 +1,21 @@
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { Card } from "@/components/ui/card"
-import { CommentForm } from "./comment-form"
 import { VoteButtons } from "@/components/forum/vote-buttons"
+import { CommentForm } from "./comment-form"
+import { CommentsTree } from "./comments-tree"
+import Navbar from "@/components/navbar"
+import { Nav } from "react-day-picker"
 
 interface ForumThreadPageProps {
   params: Promise<{ id: string }>
 }
 
 export default async function ForumThreadPage(props: ForumThreadPageProps) {
-  const { id } = await props.params // unwrap promised params
+  const { id } = await props.params
 
   const supabase = await createClient()
 
-  // Load thread with score
   const { data: thread, error: threadError } = await supabase
     .from("forum_threads_with_score")
     .select("*")
@@ -25,7 +27,6 @@ export default async function ForumThreadPage(props: ForumThreadPageProps) {
     return notFound()
   }
 
-  // Load comments
   const { data: comments, error: commentsError } = await supabase
     .from("forum_comments_with_score")
     .select("*")
@@ -38,71 +39,69 @@ export default async function ForumThreadPage(props: ForumThreadPageProps) {
 
   return (
     <main className="min-h-screen bg-background">
-      <section className="container mx-auto px-6 py-12 space-y-10">
+      <Navbar />
 
-        {/* Thread */}
-        <Card className="border border-border p-6">
-          <div className="flex gap-6 items-start">
 
-            {/* Vote buttons */}
-            <VoteButtons
-              type="thread"
-              id={thread.id}
-              score={thread.score}
+      <section className="flex justify-center">
+        {/* Reserved space for future sidebar/channels */}
+        <aside className="hidden md:block w-56" />
+
+        <div className="flex-1 max-w-5xl px-4 py-10 space-y-10">
+          {/* Thread */}
+          <Card className="border border-border/70 shadow-sm rounded-md p-5">
+            <div className="flex gap-4 items-start">
+              <div className="pt-1">
+                <VoteButtons
+                  type="thread"
+                  id={thread.id}
+                  score={(thread as any).score ?? 0}
+                />
+              </div>
+
+              <div className="flex-1 space-y-3">
+                <h1 className="text-2xl font-semibold leading-tight">
+                  {thread.title}
+                </h1>
+                {thread.body && (
+                  <p className="text-basetext-muted-foreground whitespace-pre-wrap">
+                    {thread.body}
+                  </p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  {(thread as any).score ?? 0} voto
+                  {((thread as any).score ?? 0) === 1 ? "" : "s"}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          {/* New comment form */}
+          <section className="space-y-4">
+            <h2 className="text-base font-semibold uppercase tracking-wide text-muted-foreground">
+              Agregar comentario
+            </h2>
+            <CommentForm threadId={thread.id} />
+          </section>
+
+          {/* Comments tree */}
+          <section className="space-y-4">
+            <h2 className="text-base font-semibold uppercase tracking-wide text-muted-foreground">
+              Comentarios
+            </h2>
+            <CommentsTree
+              threadId={thread.id}
+              comments={comments ?? []}
             />
-
-            {/* Thread content */}
-            <div className="flex-1 space-y-3">
-              <h1 className="text-2xl font-bold">{thread.title}</h1>
-              <p className="text-muted-foreground whitespace-pre-wrap">
-                {thread.body}
-              </p>
-
-              <p className="text-xs text-muted-foreground">
-                {(thread as any).score ?? 0} votos
-              </p>
-            </div>
-          </div>
-        </Card>
-
-        {/* Comment form */}
-        <CommentForm threadId={thread.id} />
-
-        {/* Comments */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Comentarios</h2>
-
-          {comments && comments.length > 0 ? (
-            <div className="space-y-3">
-              {comments.map((c) => (
-                <Card
-                  key={c.id}
-                  className="border border-border p-4 flex gap-4 items-start"
-                >
-                  {/* Comment voting */}
-                  <VoteButtons
-                    type="comment"
-                    id={c.id}
-                    score={c.score}
-                  />
-
-                  {/* Body */}
-                  <div className="flex-1">
-                    <p className="text-sm whitespace-pre-wrap">{c.body}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {(c as any).score ?? 0} votos
-                    </p>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Todavía no hay comentarios. Sé la primera persona en comentar.
-            </p>
-          )}
-        </section>
+          </section>
+        </div>
       </section>
+
+      <footer className="border-t border-border mt-10">
+        <div className="max-w-5xl mx-auto px-4 py-6 text-xs text-muted-foreground flex justify-between">
+          <span>© 2025 El Blockchain Party</span>
+          <span>Construyendo herramientas para una democracia más transparente.</span>
+        </div>
+      </footer>
     </main>
   )
 }
