@@ -12,24 +12,37 @@ type FlowState = {
   redirect?: string
 }
 
+type CallbackResult = {
+  valid: boolean
+  userId?: string
+  accessToken?: string
+  expiresIn?: number
+  proof?: unknown
+  error?: string
+}
+
 export default function ZikuaniLoginPage() {
   const [email, setEmail] = useState("")
   const [flow, setFlow] = useState<FlowState | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
+  const [result, setResult] = useState<CallbackResult | null>(null)
+  const [callbackLoading, setCallbackLoading] = useState(false)
+  const apiBaseUrl = process.env.NEXT_PUBLIC_ZIKUANI_BACKEND_URL || ""
 
   const startLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
     setLoading(true)
     setFlow(null)
+    setResult(null)
 
     try {
-      const resp = await fetch("/api/auth/login", {
+      const resp = await fetch(`${apiBaseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user: email, country: "CRI" }),
+        body: JSON.stringify({ user: email, country: "COL" }),
       })
 
       const data = await resp.json()
@@ -60,6 +73,42 @@ export default function ZikuaniLoginPage() {
       window.location.href = flow.confirmUrl
     }
   }
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const code = url.searchParams.get("code")
+    const scope = url.searchParams.get("scope")
+
+    if (!code) {
+      return
+    }
+
+    setCallbackLoading(true)
+    setResult(null)
+
+    const fetchResult = async () => {
+      try {
+        const params = new URLSearchParams({ code })
+        if (scope) {
+          params.set("scope", scope)
+        }
+        const resp = await fetch(`/api/auth/callback?${params.toString()}`)
+        const data = (await resp.json()) as CallbackResult
+        if (!resp.ok) {
+          setError(data?.error || "No pudimos validar la prueba.")
+          return
+        }
+        setResult(data)
+      } catch (err) {
+        console.error(err)
+        setError("No pudimos validar la prueba.")
+      } finally {
+        setCallbackLoading(false)
+      }
+    }
+
+    fetchResult()
+  }, [apiBaseUrl])
 
   useEffect(() => {
     if (!flow?.checkUrl || !flow?.confirmUrl) {
@@ -150,6 +199,31 @@ export default function ZikuaniLoginPage() {
               </a>
             </Button>
             <Button onClick={handleConfirm}>Ya valide, continuar</Button>
+          </div>
+        </div>
+      )}
+
+      {callbackLoading && (
+        <p className="text-sm text-muted-foreground">
+          Validando la prueba...
+        </p>
+      )}
+
+      {result?.valid && (
+        <div className="rounded-lg border p-4 space-y-3">
+          <p className="font-semibold text-green-600">Validacion exitosa</p>
+          <div className="space-y-2 text-sm">
+            <p>
+              <span className="font-medium">Usuario:</span>{" "}
+              {result.userId || "N/A"}
+            </p>
+            <p>
+              <span className="font-medium">Expira en:</span>{" "}
+              {result.expiresIn ? `${result.expiresIn}s` : "N/A"}
+            </p>
+          </div>
+          <div className="rounded-md bg-muted p-3 text-xs font-mono whitespace-pre-wrap break-all">
+            {JSON.stringify(result.proof, null, 2)}
           </div>
         </div>
       )}

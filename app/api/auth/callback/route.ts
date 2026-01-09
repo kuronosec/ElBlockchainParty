@@ -1,7 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { parseJwt } from "@/lib/zikuani/auth";
-import { zikuaniConfig } from "@/lib/zikuani/config";
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
+
+function parseJwt(token: string) {
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = Buffer.from(base64, "base64").toString("utf-8");
+    return JSON.parse(jsonPayload);
+  } catch (error) {
+    console.error("Invalid token:", error);
+    return null;
+  }
+}
 
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
@@ -15,14 +32,15 @@ export async function GET(req: NextRequest) {
   try {
     const body = new URLSearchParams({
       code,
-      client_id: zikuaniConfig.clientId,
-      client_secret: zikuaniConfig.clientSecret,
-      redirect_uri: zikuaniConfig.redirectUri,
+      client_id: requireEnv("CLIENT_ID"),
+      client_secret: requireEnv("CLIENT_SECRET"),
+      redirect_uri: process.env.REDIRECT_URI ?? "http://localhost:3000/login/zikuani",
       scope,
       grant_type: "authorization_code",
     });
 
-    const tokenUrl = `${zikuaniConfig.authServerUrl}/token`;
+    const authServerUrl = process.env.AUTH_SERVER_URL ?? "https://app.sakundi.io";
+    const tokenUrl = `${authServerUrl}/token`;
     const resp = await fetch(tokenUrl, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -50,18 +68,13 @@ export async function GET(req: NextRequest) {
       decoded?.id ||
       "user";
 
-    const expiresAt = Date.now() + (Number(expires_in) || 0) * 1000;
-
-    const response = NextResponse.redirect(new URL("/", req.url));
-    response.cookies.set("zk-session", JSON.stringify({ userId, expiresAt, accessToken: access_token }), {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: Number(expires_in) || 0,
+    return NextResponse.json({
+      valid: true,
+      userId,
+      accessToken: access_token,
+      expiresIn: Number(expires_in) || 0,
+      proof,
     });
-
-    return response;
   } catch (error) {
     console.error("Error exchanging authorization code:", error);
     return NextResponse.json({ error: "Callback handling failed." }, { status: 500 });

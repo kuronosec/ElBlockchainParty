@@ -1,45 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { buildPassportQuery, buildPassportUrls, createState } from "@/lib/zikuani/auth";
-import { zikuaniConfig } from "@/lib/zikuani/config";
+function getBackendUrl() {
+  return process.env.ZIKUANI_BACKEND_URL || process.env.NEXT_PUBLIC_ZIKUANI_BACKEND_URL || "";
+}
+
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
 
 export async function POST(req: NextRequest) {
+  const backendUrl = getBackendUrl();
+  if (!backendUrl) {
+    return NextResponse.json({ error: "Missing ZIKUANI_BACKEND_URL." }, { status: 500 });
+  }
+
   try {
-    const { user, country } = await req.json();
-    const userId = typeof user === "string" ? user.trim() : "";
-
-    if (!userId) {
-      return NextResponse.json({ error: "Missing user identifier." }, { status: 400 });
-    }
-
-    const state = createState();
-    const query = buildPassportQuery({ userId, country, state });
-    const authUrl = `${zikuaniConfig.authServerUrl}/authorize?${new URLSearchParams(query).toString()}`;
-
-    const resp = await fetch(authUrl, { headers: { Accept: "application/json" } });
-    if (!resp.ok) {
-      return NextResponse.json({ error: "Unable to start Zikuani login." }, { status: 502 });
-    }
-
+    const body = await req.json();
+    const clientId = requireEnv("CLIENT_ID");
+    const resp = await fetch(`${backendUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...body,
+        client_id: clientId,
+        country: body?.country || process.env.DEFAULT_COUNTRY || "CRI",
+      }),
+    });
     const data = await resp.json();
-    const { confirmUrl, checkUrl } = buildPassportUrls(query);
-
-    if (data?.link) {
-      return NextResponse.json({
-        verificationLink: data.link,
-        confirmUrl,
-        checkUrl,
-        state,
-      });
-    }
-
-    if (data?.status === "created") {
-      return NextResponse.json({ redirect: confirmUrl, state });
-    }
-
-    return NextResponse.json({ error: "Unexpected response from auth server." }, { status: 500 });
+    return NextResponse.json(data, { status: resp.status });
   } catch (error) {
-    console.error("Error starting Zikuani login:", error);
-    return NextResponse.json({ error: "Failed to start login." }, { status: 500 });
+    console.error("Error proxying Zikuani login:", error);
+    return NextResponse.json({ error: "Failed to reach Zikuani backend." }, { status: 502 });
   }
 }
