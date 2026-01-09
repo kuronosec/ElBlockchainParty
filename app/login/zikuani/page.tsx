@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -21,6 +21,35 @@ type CallbackResult = {
   error?: string
 }
 
+type QrConstructor = new (
+  element: HTMLElement,
+  options: { text: string; width: number; height: number },
+) => void
+
+let qrScriptPromise: Promise<void> | null = null
+
+function loadQrScript() {
+  if (qrScriptPromise) {
+    return qrScriptPromise
+  }
+  qrScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script")
+    script.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    script.async = true
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error("Failed to load QR script"))
+    document.body.appendChild(script)
+  })
+  return qrScriptPromise
+}
+
+declare global {
+  interface Window {
+    QRCode?: QrConstructor
+  }
+}
+
 export default function ZikuaniLoginPage() {
   const [email, setEmail] = useState("")
   const [flow, setFlow] = useState<FlowState | null>(null)
@@ -29,7 +58,9 @@ export default function ZikuaniLoginPage() {
   const [status, setStatus] = useState<string | null>(null)
   const [result, setResult] = useState<CallbackResult | null>(null)
   const [callbackLoading, setCallbackLoading] = useState(false)
+  const [qrError, setQrError] = useState<string | null>(null)
   const apiBaseUrl = process.env.NEXT_PUBLIC_ZIKUANI_BACKEND_URL || ""
+  const qrRef = useRef<HTMLDivElement | null>(null)
 
   const startLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -150,52 +181,95 @@ export default function ZikuaniLoginPage() {
     }
   }, [flow?.checkUrl, flow?.confirmUrl])
 
+  useEffect(() => {
+    if (!flow?.verificationLink) {
+      return
+    }
+    const target = qrRef.current
+    if (!target) {
+      return
+    }
+    setQrError(null)
+    target.innerHTML = ""
+
+    const renderQr = async () => {
+      try {
+        if (!window.QRCode) {
+          await loadQrScript()
+        }
+        if (!window.QRCode) {
+          throw new Error("QRCode not available")
+        }
+        new window.QRCode(target, {
+          text: flow.verificationLink,
+          width: 256,
+          height: 256,
+        })
+      } catch (err) {
+        console.error(err)
+        setQrError("No pudimos cargar el codigo QR.")
+      }
+    }
+
+    renderQr()
+  }, [flow?.verificationLink])
+
   return (
     <div className="container mx-auto px-6 py-20 max-w-lg space-y-10">
       <div className="space-y-2 text-center">
-        <p className="text-sm font-semibold text-blue-600">Identidad privada</p>
         <h1 className="text-3xl font-bold">Ingresa con Zikuani</h1>
         <p className="text-muted-foreground">
-          Genera una prueba privada de identidad sin compartir tus datos. Te
-          redirigiremos a Zikuani para validar y regresar al evento.
+          Genera una prueba privada de identidad sin compartir tus datos.
         </p>
       </div>
 
-      <form onSubmit={startLogin} className="space-y-4">
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Correo</label>
-          <Input
-            type="email"
-            placeholder="Tu correo"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <p className="text-xs text-muted-foreground">
-            Usamos este valor para crear tu prueba unica (no compartimos tus
-            datos).
-          </p>
-        </div>
+      {!result?.valid && (
+        <form onSubmit={startLogin} className="space-y-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Correo</label>
+            <Input
+              type="email"
+              placeholder="Tu correo"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-        {error && <p className="text-red-500 text-sm">{error}</p>}
+          {error && <p className="text-red-500 text-sm">{error}</p>}
 
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? "Conectando..." : "Continuar con Zikuani"}
-        </Button>
-      </form>
+          {!flow?.verificationLink && (
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Conectando..." : "Continuar con Zikuani"}
+            </Button>
+          )}
+        </form>
+      )}
 
       {flow?.verificationLink && (
         <div className="rounded-lg border p-4 space-y-3 bg-muted/30">
-          <p className="font-semibold">Verifica tu identidad</p>
+          <p className="font-semibold">Escanea el codigo QR</p>
           <p className="text-sm text-muted-foreground">
-            1) Abre el enlace para validar tu identidad en Zikuani.
-            2) Al terminar, vuelve y confirma para regresar al evento.
+            1) Abre Rarime en tu telefono y escanea el QR para validar tu identidad.
+            2) Cuando termines, vuelve y confirma para regresar al evento.
           </p>
           {status && <p className="text-sm text-muted-foreground">{status}</p>}
+          <div className="flex flex-col items-center gap-3">
+            <div
+              ref={qrRef}
+              className="bg-white p-2 rounded-md w-fit"
+              aria-label="Codigo QR de verificacion"
+            />
+            {qrError && (
+              <p className="text-xs text-red-500">
+                {qrError}
+              </p>
+            )}
+          </div>
           <div className="flex flex-col gap-3">
             <Button asChild variant="outline">
               <a href={flow.verificationLink} target="_blank" rel="noreferrer">
-                Abrir verificacion
+                Abrir enlace en otra pestaña
               </a>
             </Button>
             <Button onClick={handleConfirm}>Ya valide, continuar</Button>
