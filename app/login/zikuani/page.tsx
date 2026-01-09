@@ -73,7 +73,7 @@ export default function ZikuaniLoginPage() {
       const resp = await fetch(`${apiBaseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user: email, country: "COL" }),
+        body: JSON.stringify({ user: email, country: "CRI" }),
       })
 
       const data = await resp.json()
