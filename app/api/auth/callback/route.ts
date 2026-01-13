@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -65,8 +66,28 @@ export async function GET(req: NextRequest) {
     const userId =
       decoded?.sub ||
       decoded?.user_id ||
-      decoded?.id ||
-      "user";
+      decoded?.id;
+
+    if (!userId) {
+      return NextResponse.json({ error: "Missing user identifier." }, { status: 500 });
+    }
+
+    try {
+      const admin = createAdminClient();
+      const isEmail = typeof userId === "string" && userId.includes("@");
+      const { error } = await admin
+        .from("users", { schema: "auth" })
+        .update({ zk_verified: true })
+        .eq(isEmail ? "email" : "id", userId);
+
+      if (error) {
+        console.error("Failed to update zk_verified:", error);
+        return NextResponse.json({ error: "Failed to update verification status." }, { status: 500 });
+      }
+    } catch (adminError) {
+      console.error("Error updating zk_verified:", adminError);
+      return NextResponse.json({ error: "Failed to update verification status." }, { status: 500 });
+    }
 
     return NextResponse.json({
       valid: true,
